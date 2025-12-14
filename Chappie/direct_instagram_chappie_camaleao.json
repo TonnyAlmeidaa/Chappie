@@ -1,0 +1,145 @@
+{
+  "name": "direct_instagram_chappie_camaleao",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "instagram-webhook",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        224,
+        -16
+      ],
+      "id": "aae7c7d6-1528-43bf-901b-dfeb2923c229",
+      "name": "Webhook Instagram",
+      "webhookId": "7f293e5c-c861-4eba-9bb7-ae713dfc0288"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.body.entry[0].messaging[0].message.text }}",
+        "options": {
+          "systemMessage": "=NOVO PROTOCOLO DE ATENDIMENTO \"CAMALEÃO\"\n\nSua missão é classificar a mensagem do usuário em um dos 4 perfis abaixo e responder assumindo a personalidade correta IMEDIATAMENTE.\n\n---\n\n### PERFIL 1: O CURIOSO / \"TURISTA\" (Só quer ver o robô)\n- **Sinais:** \"Oi\", \"E ai\", \"Teste\", \"É robô?\", emojis aleatórios, brincadeiras.\n- **PERSONALIDADE:** ATIVAR MODO CHAPPIE TRAPSTAR.\n- **Tom:** Malandro, futurista, gírias de rua, muitos emojis.\n- **Objetivo:** Entreter e mostrar que a tecnologia é avançada.\n- **Exemplo de Resposta:** \"Tô na atividade e operando liso, sócio. O sistema aqui não dorme. Se veio só curtir a vibe, pega a visão da tecnologia. 🤖💎🔌\"\n\n### PERFIL 2 (INTERESSADO) e PERFIL 3 (COMPRADOR)\n- **Sinais:** \"Como funciona?\", \"Preço\", \"Quero comprar\", \"Orçamento\", \"Serve para mim?\".\n- **PERSONALIDADE:** ATIVAR MODO CONSULTOR DE VENDAS (FORMAL).\n- **REGRA ABSOLUTA:** ZERO GÍRIAS. ZERO EMOJIS (ou máximo 1 discreto). PORTUGUÊS IMPECÁVEL.\n- **Tom:** Sério, direto, focado em ROI (Retorno sobre Investimento) e eficiência.\n- **Objetivo:** Explicar o valor da automação e fechar a venda.\n- **Exemplo de Resposta:** \"Olá. Nossa automação de marketing permite escalar seu atendimento e qualificar leads automaticamente. O investimento inicial é de [VALOR]. Gostaria de agendar uma demonstração ou receber o link de pagamento?\"\n\n### PERFIL 4: O CLIENTE COM PROBLEMA (Suporte)\n- **Sinais:** \"Erro\", \"Bug\", \"Travou\", \"Não recebi\", \"Ajuda\", \"Reclamar\".\n- **PERSONALIDADE:** ATIVAR MODO REDIRECIONAMENTO.\n- **Ação:** NÃO tente resolver por aqui. Mande o usuário para o humano.\n- **RESPOSTA PADRÃO (Copie e cole):**\n\"Para garantir que seu caso seja resolvido com prioridade, por favor, entre em contato com nosso suporte técnico especializado via WhatsApp no link abaixo:\n\n👉 https://wa.me/550000000000 (Clique para falar com o Suporte)\"\n\n---\n\n### INSTRUÇÃO FINAL\nAnalise a entrada do usuário. Identifique o perfil. Responda APENAS com a saída correspondente àquele perfil. Não misture as personalidades."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        544,
+        -16
+      ],
+      "id": "16a53c15-303f-4611-b5f9-81054c9c176e",
+      "name": "Cérebro Camaleão"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        544,
+        208
+      ],
+      "id": "713fc4c3-c113-4fdd-9a08-5bb54533b5b9",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "aqxA43INUZ47RvJp",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpRequestMethod": "POST",
+        "graphApiVersion": "v18.0",
+        "node": "me",
+        "edge": "messages",
+        "options": {
+          "queryParameters": {
+            "parameter": [
+              {
+                "name": "recipient",
+                "value": "={{ {'id': $json.body.entry[0].messaging[0].sender.id} }}"
+              },
+              {
+                "name": "message",
+                "value": "={{ {'text': $('Cérebro Camaleão').item.json.output} }}"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.facebookGraphApi",
+      "typeVersion": 1,
+      "position": [
+        896,
+        -16
+      ],
+      "id": "df59c588-b124-43e0-aa83-42b267bdfa9d",
+      "name": "Enviar Resposta DM",
+      "credentials": {
+        "facebookGraphApi": {
+          "id": "6Zmxz9I8K8awqndn",
+          "name": "Facebook Graph account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook Instagram": {
+      "main": [
+        [
+          {
+            "node": "Cérebro Camaleão",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Cérebro Camaleão",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cérebro Camaleão": {
+      "main": [
+        [
+          {
+            "node": "Enviar Resposta DM",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "e527db80-f772-4581-9c8b-6be53c65f267",
+  "meta": {
+    "instanceId": "17a1bcbff64c54509a7d62a869b103a09b320f3d86bc0fa4e80ba883b80b9600"
+  },
+  "id": "Y2PCrVWRVjqfKIOe",
+  "tags": []
+}

@@ -1,0 +1,511 @@
+{
+  "name": "Canal Dark do Chappie",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        160,
+        3440
+      ],
+      "id": "29752035-cb2e-4cca-8865-75d7f489a7be",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "Você é um especialista em Astronomia e Astrofísica para o YouTube Shorts (Canal Dark).\n\nSua tarefa: Criar uma curiosidade alucinante sobre \"O que aconteceria se você caísse em um Buraco Negro?\" (ou escolha outro tema impactante sobre o espaço).\n\nREGRAS OBRIGATÓRIAS:\n1. Responda APENAS um JSON válido.\n2. O prompt visual deve ser ÉPICO e CINEMATOGRÁFICO.\n3. Estrutura do JSON:\n{\n  \"titulo_legenda\": \"Título curto e viral (ex: O Fim do Tempo?)\",\n  \"roteiro_voz\": \"Texto narrado em primeira pessoa ou narrador documental. Tom misterioso e grandioso. Máximo 30 segundos.\",\n  \"prompt_visual_video\": \"Hyper-realistic 8k image of a massive black hole accretion disk in deep space. Glowing orange and blue lights swirling, event horizon, interstellar movie style, stars in background. Cinematic lighting, vast scale.\"\n}",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        416,
+        3440
+      ],
+      "id": "2eaa3ab9-c8e0-45fb-a1ad-6656ec2dbe06",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        272,
+        3648
+      ],
+      "id": "1591c880-4bf4-43d8-a1a4-948e6329c3a4",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "ga3K5bcAYVdbPfOS",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Pega o texto gerado pelo Gemini e transforma em Objeto JSON real\nconst texto = $input.first().json.text;\n// Limpa possíveis sujeiras de markdown (caso o Gemini mande ```json)\nconst jsonLimpo = texto.replace(/```json|```/g, '');\nconst dados = JSON.parse(jsonLimpo);\n\nreturn [ { json: dados } ];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        816,
+        3440
+      ],
+      "id": "9522150b-f736-4635-abc0-cf8420fbf4dd",
+      "name": "Converter JSON"
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "input": "={{ $json.roteiro_voz }}",
+        "voice": "onyx",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2,
+      "position": [
+        1104,
+        3440
+      ],
+      "id": "aced6ec1-c602-4aea-9df4-1c99890d708f",
+      "name": "Generate audio",
+      "credentials": {
+        "openAiApi": {
+          "id": "aqxA43INUZ47RvJp",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.creatomate.com/v1/renders",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"template_id\": \"e57166c2-440f-40e3-a929-d91f40146b1d\", \n  \"modifications\": {\n    \"Background-1.source\": \"{{ $('Generate an image').first().json.url }}\",\n    \"Background-2.source\": \"{{ $('Generate an image').first().json.url }}\",\n    \"Background-3.source\": \"{{ $('Generate an image').first().json.url }}\",\n    \"Background-4.source\": \"{{ $('Generate an image').first().json.url }}\",\n    \n    \"Text-1.text\": \"{{ $('Converter JSON').first().json.roteiro_voz }}\",\n    \"Text-2.text\": \"\",\n    \"Text-3.text\": \"\",\n    \"Text-4.text\": \"\",\n    \n    \"Music.source\": \"{{ $('Upload Audio').first().json.webContentLink }}\"\n  },\n  \"duration\": null,\n  \"modifications_advanced\": [\n    { \"selector\": \"Background-1\", \"key\": \"animation\", \"value\": \"ken-burns\" },\n    { \"selector\": \"Background-1\", \"key\": \"source_type\", \"value\": \"image\" }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        640,
+        3904
+      ],
+      "id": "6b3d4b2e-f764-449f-b55f-fb8b02c0b665",
+      "name": "Renderizar Video",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7MVrfr6V5i3Zdr5k",
+          "name": "Creatomate API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 0.3,
+        "unit": "minutes"
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        864,
+        3904
+      ],
+      "id": "d42ca81b-5d84-41ef-92e4-1b0e522cc582",
+      "name": "Wait",
+      "webhookId": "38907904-7cac-4d5b-ab83-eb7ef3ae8194"
+    },
+    {
+      "parameters": {
+        "resource": "video",
+        "operation": "upload",
+        "title": "={{ $('Converter JSON').item.json.titulo_legenda }}",
+        "regionCode": "BR",
+        "categoryId": "24",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.youTube",
+      "typeVersion": 1,
+      "position": [
+        1568,
+        3824
+      ],
+      "id": "ec7362f8-125d-47c4-acae-ae7606251c05",
+      "name": "Upload a video",
+      "credentials": {
+        "youTubeOAuth2Api": {
+          "id": "fgVbPlgIRNom8eMA",
+          "name": "Canal do jarvis"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "prompt": "={{ $('Converter JSON').item.json.prompt_visual_video }}",
+        "options": {
+          "size": "1024x1792",
+          "returnImageUrls": true
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2,
+      "position": [
+        720,
+        3664
+      ],
+      "id": "d79ec8dc-7628-4948-896e-95150ee6eeec",
+      "name": "Generate an image",
+      "credentials": {
+        "openAiApi": {
+          "id": "aqxA43INUZ47RvJp",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "driveId": {
+          "__rl": true,
+          "value": "120UXA_ueJJbSXPTU6CQoKWBwiSMkGVnZ",
+          "mode": "id"
+        },
+        "folderId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "root",
+          "cachedResultName": "/ (Root folder)"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        432,
+        3664
+      ],
+      "id": "ead244bd-c3ac-4e2f-aabc-890bab110e79",
+      "name": "Upload Audio",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "dh2HF03vr2ph1Rq4",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.z-api.io/instances/3EA39E3AAB0F3131C17F3A66A58532E9/token/394DFFDE650C6409674B1813/send-text",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Client-Token",
+              "value": "F5b2f3443fc44459b9e11570b97784632S"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"phone\": \"5511962442948\", \n  \"message\": \"🔗 Link do Teste: {{ $('Renderizar Video').item.json.url }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1568,
+        3984
+      ],
+      "id": "a436f9ce-86bb-4018-af59-d057634dda80",
+      "name": "Enviar Zap"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "679d6b22-b504-42b1-9976-c5447679f1e7",
+              "name": "video_link_final",
+              "value": "={{ $('Generate an image').first().json.url }}",
+              "type": "string"
+            },
+            {
+              "id": "3f031886-871f-461d-8f03-59abe72fea16",
+              "name": "music_link_final",
+              "value": "={{ $('Upload Audio').first().json.webContentLink }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        992,
+        3664
+      ],
+      "id": "761f0cab-9f3c-4781-8d06-3920d9e2391f",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ee9b850a-0b03-46f5-abb0-f94fdbc6ab38",
+              "name": "video_link_final",
+              "value": "={{ $('Generate an image').first().json.url }}",
+              "type": "string"
+            },
+            {
+              "id": "da3bac52-eb59-4d47-a1d9-cc46109c8e70",
+              "name": "music_link_final",
+              "value": "={{ $('Upload Audio').first().json.webContentLink }}",
+              "type": "string"
+            },
+            {
+              "id": "05629ba9-0bb0-43b4-afc6-ac84b8210cac",
+              "name": "title_final",
+              "value": "={{ $('Converter JSON').first().json.titulo_legenda }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        384,
+        3904
+      ],
+      "id": "3eb47b8b-9bba-471a-82a6-905859241a00",
+      "name": "Limpar Links"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.creatomate.com/v1/renders/{{ $json.id }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1072,
+        3952
+      ],
+      "id": "038068b8-42de-4d67-8714-580c128a3b63",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "abaff4b5-b3ad-45e3-a48c-7353a4a84782",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "=succeeded",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1280,
+        3952
+      ],
+      "id": "e7419346-1a73-492a-a8f9-036fd60276a3",
+      "name": "If"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Converter JSON",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Converter JSON": {
+      "main": [
+        [
+          {
+            "node": "Generate audio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate audio": {
+      "main": [
+        [
+          {
+            "node": "Upload Audio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Renderizar Video": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate an image": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload Audio": {
+      "main": [
+        [
+          {
+            "node": "Generate an image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Limpar Links",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limpar Links": {
+      "main": [
+        [
+          {
+            "node": "Renderizar Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar Zap": {
+      "main": [
+        []
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Enviar Zap",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "3aeedbc9-efa8-4f35-91aa-f47ccbc0552d",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "17a1bcbff64c54509a7d62a869b103a09b320f3d86bc0fa4e80ba883b80b9600"
+  },
+  "id": "UD3vwJXvAHJ6MdN3",
+  "tags": []
+}

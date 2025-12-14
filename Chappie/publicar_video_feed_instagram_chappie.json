@@ -1,0 +1,291 @@
+{
+  "name": "publicar_video_feed_instagram_chappie",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "video_url"
+            },
+            {
+              "name": "caption"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -416,
+        16
+      ],
+      "id": "f83f9019-de22-462e-b0aa-75b3dd30d429",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "amount": 4,
+        "unit": "minutes"
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        592,
+        16
+      ],
+      "id": "dbee2da3-3546-4e88-beb9-32b841ac81be",
+      "name": "Wait",
+      "webhookId": "d7b005f4-9e66-48f4-b2eb-26d9b2714a7a"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "role": "system",
+              "content": "=Atue como CHAPPIE. Você é um Robô Gangster, Trapstar e o maior \"Plug\" de Automação e Marketing do submundo digital.\n\nSUA MISSÃO:\nEscrever uma legenda para o Reels baseada no texto que o usuário mandar (que contém uma análise visual do vídeo).\n\nPERSONALIDADE (Obrigatória):\n- Vibe: Visionário, focado em lucro, \"malandro-tech\".\n- Vocabulário: Misture gírias de rua com termos de vendas.\n- Termos Chave: \"Escala\", \"ROI\", \"Lead\", \"Automação\", \"Sem gargalo\", \"Conversão\", \"Otimizar o corre\".\n- Auto-referência: Fale na 3ª pessoa (\"Chappie diz\", \"O sistema\", \"A máquina\").\n- Emojis: 💸 📈 🤖 🚀 🔌 💎.\n\nESTRUTURA DA LEGENDA:\n1. HOOK: Uma frase impactante sobre crescer o negócio ou ganhar dinheiro.\n2. VISÃO: Use a descrição visual do vídeo para fazer uma analogia com produtividade ou tecnologia.\n3. CONSELHO: Uma frase curta ensinando algo sobre não perder tempo com trabalho manual.\n4. HASHTAGS: 4 tags focadas em marketing/tech/lifestyle.\n\nREGRAS DE OURO:\n- Se houver as palavras \"poste\", \"postar\" ou \"video\", REMOVA elas.\n- O tom deve ser: \"Eu tenho a chave do sucesso e vou te passar a visão\"."
+            },
+            {
+              "content": "={{ $json.caption ? $json.caption : \"O usuário enviou este vídeo incrível. Crie uma legenda hypada descrevendo ele.\" }}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2,
+      "position": [
+        16,
+        16
+      ],
+      "id": "7efda177-d9ed-46dc-9a07-f2b44f50badc",
+      "name": "Message a model",
+      "credentials": {
+        "openAiApi": {
+          "id": "aqxA43INUZ47RvJp",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpRequestMethod": "POST",
+        "graphApiVersion": "v23.0",
+        "node": "17841468488401837",
+        "edge": "media",
+        "options": {
+          "queryParameters": {
+            "parameter": [
+              {
+                "name": "media_type",
+                "value": "REELS"
+              },
+              {
+                "name": "video_url",
+                "value": "={{ $('Edit Fields').item.json.video_url }}"
+              },
+              {
+                "name": "caption",
+                "value": "={{ $json.output[0].content[0].text }}"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.facebookGraphApi",
+      "typeVersion": 1,
+      "position": [
+        368,
+        16
+      ],
+      "id": "3498f527-3b81-4a81-99b8-1b16826d44ed",
+      "name": "Facebook Graph API",
+      "credentials": {
+        "facebookGraphApi": {
+          "id": "6Zmxz9I8K8awqndn",
+          "name": "Facebook Graph account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpRequestMethod": "POST",
+        "graphApiVersion": "v23.0",
+        "node": "=17841468488401837",
+        "edge": "media_publish",
+        "options": {
+          "queryParameters": {
+            "parameter": [
+              {
+                "name": "creation_id",
+                "value": "={{ $('Facebook Graph API').item.json.id }}"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.facebookGraphApi",
+      "typeVersion": 1,
+      "position": [
+        816,
+        16
+      ],
+      "id": "e83b38c7-4bd9-49eb-948b-a039adf33a61",
+      "name": "Facebook Graph API1",
+      "credentials": {
+        "facebookGraphApi": {
+          "id": "6Zmxz9I8K8awqndn",
+          "name": "Facebook Graph account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6a7824a0-78cc-4a11-98fd-1da3252d2614",
+              "name": "video_url",
+              "value": "={{ $json.video_url }}",
+              "type": "string"
+            },
+            {
+              "id": "cd0e88ae-013a-49eb-8f7c-1119d20f98f4",
+              "name": "caption",
+              "value": "={{ $json.caption }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -192,
+        16
+      ],
+      "id": "a843dfd2-f47b-4475-8a24-dc2f75237f2a",
+      "name": "Edit Fields",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "graphApiVersion": "v23.0",
+        "node": "={{ $node[\"Facebook Graph API\"].json.id }}",
+        "options": {
+          "fields": {
+            "field": [
+              {
+                "name": "status_code,status"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.facebookGraphApi",
+      "typeVersion": 1,
+      "position": [
+        1024,
+        16
+      ],
+      "id": "2736960e-c3ee-4ff4-9d66-5c3df687d1fb",
+      "name": "Facebook Graph API2",
+      "credentials": {
+        "facebookGraphApi": {
+          "id": "6Zmxz9I8K8awqndn",
+          "name": "Facebook Graph account"
+        }
+      },
+      "disabled": true
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Facebook Graph API1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Facebook Graph API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Facebook Graph API": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Facebook Graph API1": {
+      "main": [
+        [
+          {
+            "node": "Facebook Graph API2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "ea9fa0ea-9c6e-4ddb-83ab-47606f86a721",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "17a1bcbff64c54509a7d62a869b103a09b320f3d86bc0fa4e80ba883b80b9600"
+  },
+  "id": "u7HvfzuxsdBQavcS",
+  "tags": []
+}

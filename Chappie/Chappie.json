@@ -1,0 +1,1945 @@
+{
+  "name": "Chappie",
+  "nodes": [
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b6364c1e-2802-4ac1-be26-73ebb768318a",
+              "name": "file_id",
+              "value": "={{ $json.id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1136,
+        -160
+      ],
+      "id": "74251013-567b-44e8-845f-89dfd00368b8",
+      "name": "Set file_id"
+    },
+    {
+      "parameters": {
+        "operation": "text",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        1696,
+        -160
+      ],
+      "id": "46603e81-78f7-4ab6-81c3-f00e75059c5b",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "tableName": {
+          "__rl": true,
+          "value": "documents",
+          "mode": "list",
+          "cachedResultName": "documents"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.3,
+      "position": [
+        1888,
+        -160
+      ],
+      "id": "a94b501b-7a52-4c4d-abac-e2fcb1d3287c",
+      "name": "Supabase Vector Store",
+      "credentials": {
+        "supabaseApi": {
+          "id": "sk2WzUVFslo72Djt",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonMode": "expressionData",
+        "jsonData": "={{ $json.data }}",
+        "options": {
+          "metadata": {
+            "metadataValues": [
+              {
+                "name": "file_id",
+                "value": "=$$\\text{`\\{{ \\$('Set file\\_id').first().json.file\\_id \\}\\}`}$$"
+              }
+            ]
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        2064,
+        80
+      ],
+      "id": "6f6edfeb-3d28-4b72-9724-08e5c12261ce",
+      "name": "Default Data Loader"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        1888,
+        80
+      ],
+      "id": "17e1c9ed-6324-42b1-936f-70303d8952cc",
+      "name": "Embeddings Google Gemini",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "ga3K5bcAYVdbPfOS",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "tableId": "documents",
+        "filterType": "string",
+        "filterString": "=metadata->>file_id=like.*{{ $json.file_id }}*"
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        1312,
+        -160
+      ],
+      "id": "de187e00-ab4f-4971-b798-95374536bdd6",
+      "name": "Delete a row",
+      "alwaysOutputData": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "sk2WzUVFslo72Djt",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Webhook').item.json.body.phone }}",
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryPostgresChat",
+      "typeVersion": 1.3,
+      "position": [
+        1968,
+        704
+      ],
+      "id": "b6fcb04c-a0e5-4142-b98a-5bf5de5f7465",
+      "name": "Postgres Chat Memory",
+      "credentials": {
+        "postgres": {
+          "id": "DtPctNVX6nOtwUnb",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "description": "Contains all the user's documents that you can check for context to answer user questions."
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolVectorStore",
+      "typeVersion": 1.1,
+      "position": [
+        784,
+        2192
+      ],
+      "id": "bc783a07-ad79-4829-9e6d-27240ad2ac0d",
+      "name": "Answer questions with a vector store"
+    },
+    {
+      "parameters": {
+        "tableName": {
+          "__rl": true,
+          "value": "documents",
+          "mode": "list",
+          "cachedResultName": "documents"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.3,
+      "position": [
+        704,
+        2576
+      ],
+      "id": "ff48863e-d252-400b-8bfb-f3256023d745",
+      "name": "Supabase Vector Store1",
+      "credentials": {
+        "supabaseApi": {
+          "id": "sk2WzUVFslo72Djt",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $('Set file_id').first().json.file_id }}",
+          "mode": "id"
+        },
+        "options": {
+          "googleFileConversion": {
+            "conversion": {
+              "docsToFormat": "text/plain",
+              "slidesToFormat": "application/pdf"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1488,
+        -160
+      ],
+      "id": "9a12157e-94df-4fb4-9f43-72917b995955",
+      "name": "Download file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "dh2HF03vr2ph1Rq4",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "triggerOn": "specificFolder",
+        "folderToWatch": {
+          "__rl": true,
+          "value": "1psGbzBqK3BbCaRHwM4OmopnPU3uKDP5o",
+          "mode": "id"
+        },
+        "event": "fileUpdated",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDriveTrigger",
+      "typeVersion": 1,
+      "position": [
+        560,
+        -256
+      ],
+      "id": "7c81d82d-7e43-4582-a09a-3ca5948ed60f",
+      "name": "file Updated",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "dh2HF03vr2ph1Rq4",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        1872,
+        880
+      ],
+      "id": "123253f9-0b6c-4cc5-8aca-95c86b55b8d1",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "aqxA43INUZ47RvJp",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        832,
+        2416
+      ],
+      "id": "052f319f-84e0-4bcc-af49-92564d34096d",
+      "name": "OpenAI Chat Model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "aqxA43INUZ47RvJp",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        704,
+        2736
+      ],
+      "id": "370687c1-f0ac-47c3-8064-b8f26970a4da",
+      "name": "Embeddings Google Gemini1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "ga3K5bcAYVdbPfOS",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "receber-mensagem",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        208,
+        512
+      ],
+      "id": "3816fa8f-c5ad-45f5-bb3d-74d97b656508",
+      "name": "Webhook",
+      "webhookId": "5a9006cc-6cce-422e-a357-55f98001ef58"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.body.text }}",
+                    "rightValue": "=",
+                    "operator": {
+                      "type": "object",
+                      "operation": "notEmpty",
+                      "singleValue": true
+                    },
+                    "id": "fb96f8c0-51e3-4b72-96ba-924e3b81aa1a"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "254ced6a-ab5f-4082-841d-f363aa4f9045",
+                    "leftValue": "={{ $json.body.audio }}",
+                    "rightValue": "={{ $json.body.audio }}",
+                    "operator": {
+                      "type": "object",
+                      "operation": "notEmpty",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "41c6d2f8-4c22-4a7c-bbce-6329f2d22c28",
+                    "leftValue": "={{ $json.body.image }}",
+                    "rightValue": "=",
+                    "operator": {
+                      "type": "object",
+                      "operation": "notEmpty",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "3a8524ca-e00f-4f78-a9e9-3fe956a2a7f7",
+                    "leftValue": "={{ $json.body.video }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "object",
+                      "operation": "notEmpty",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.3,
+      "position": [
+        400,
+        480
+      ],
+      "id": "4d1089fd-c6a1-4e6b-989e-d733d0cf14f7",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "operation": "transcribe",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2,
+      "position": [
+        1216,
+        448
+      ],
+      "id": "88aa9e76-6148-4b52-80b1-bfe282fdd1c3",
+      "name": "Transcribe a recording",
+      "credentials": {
+        "openAiApi": {
+          "id": "aqxA43INUZ47RvJp",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "54020458-c901-4bba-8e6d-06e32d80ba5d",
+              "name": "text",
+              "value": "={{ $json.text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1600,
+        400
+      ],
+      "id": "8e6b1595-96bd-4e17-9493-1c8c0d29339f",
+      "name": "finalText"
+    },
+    {
+      "parameters": {
+        "toolDescription": "Lista os últimos 50 vídeos do canal. Retorna Título e ID. Use esta ferramenta PRIMEIRO para encontrar o ID de um vídeo quando o usuário informar apenas o título. \n\nUse esta ferramenta APENAS para LER ou CONSULTAR vídeos que JÁ ESTÃO no canal. Esta ferramenta NÃO serve para fazer upload ou postar novos vídeos.",
+        "url": "https://www.googleapis.com/youtube/v3/playlistItems",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "youTubeOAuth2Api",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "part",
+              "value": "snippet"
+            },
+            {
+              "name": "playlistId",
+              "value": "UUdWmzz_dy_C7umpxQ1MfhBg"
+            },
+            {
+              "name": "maxResults",
+              "value": "=50"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.3,
+      "position": [
+        1472,
+        2304
+      ],
+      "id": "08cfa7a7-ac0e-41c7-9769-7d0847e32899",
+      "name": "listar_videos",
+      "credentials": {
+        "youTubeOAuth2Api": {
+          "id": "gtljqqFNzjwYsZsb",
+          "name": "playnajogada"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "ATENCAO: Antes de usar essa ferramenta voce tem que listar videos\nFerramenta de EDIÇAO.\nUse para alterar o titulo e a descricao de um video.\nVoce DEVE fornecer 3 argumentos:\n1. id (O ID exato do video)\n2. title (O novo titulo completo)\n3. description (A nova descricao completa)\nNao pergunte nada, apenas execute.",
+        "resource": "video",
+        "operation": "update",
+        "videoId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Video_ID', ``, 'string') }}",
+        "title": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Title', ``, 'string') }}",
+        "regionCode": "BR",
+        "categoryId": "20",
+        "updateFields": {
+          "description": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Description', ``, 'string') }}"
+        }
+      },
+      "type": "n8n-nodes-base.youTubeTool",
+      "typeVersion": 1,
+      "position": [
+        1904,
+        2256
+      ],
+      "id": "2a6044ae-1f8c-4951-94f0-00bf587a69e7",
+      "name": "atualizar_detalhes_video",
+      "credentials": {
+        "youTubeOAuth2Api": {
+          "id": "gtljqqFNzjwYsZsb",
+          "name": "playnajogada"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "=Use essa tool para criação de novos agendamentos \n\n* Use {{$now}} (data e hora atual do sistema) como referência para calcular essas datas.\n\n# REGRAS\n- Apenas crie o evento apos o a confirmação\n- Use `listar_eventos` para verificar se o horário ainda está disponível\n- Crie apenas se o horário estiver disponível\n- Retorne o EvenId para confirmação\n- Retorne \"status\": \"agendado\"\n- ❌ **NUNCA** criar se horário ocupado\n- ❌ **NUNCA** criar sem confirmação ",
+        "calendar": {
+          "__rl": true,
+          "value": "t.mazonny17@gmail.com",
+          "mode": "list",
+          "cachedResultName": "t.mazonny17@gmail.com"
+        },
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        2256,
+        2640
+      ],
+      "id": "338a084d-3101-4ac2-bdd9-a09c58fab810",
+      "name": "agendar_compromisso",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "c3k36eZaahK4n9JN",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Use esta ferramenta para reagendar um evento. \n* Use {{$now}} (data e hora atual do sistema) como referência para calcular essas datas.\n- Sempre use a ferramenta \"listar_eventos\" antes de usar esta ferramenta. \n- Quando atualizado com sucesso, retorne o 'id' como (aoqcj5f0b6qs5591brfm14g6gsc).\n- Retorne \"status\": \"agendado\"\n",
+        "calendar": {
+          "__rl": true,
+          "value": "t.mazonny17@gmail.com",
+          "mode": "list",
+          "cachedResultName": "t.mazonny17@gmail.com"
+        },
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        2256,
+        2832
+      ],
+      "id": "d2271f59-c859-47b3-a98f-40dc5b172587",
+      "name": "remarcar_compromisso",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "c3k36eZaahK4n9JN",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "=Use essa ferramenta para cancelar um evento já criado com EventId\n- Apenas cancele se o usuario confirmar\n- Retorne \"status\": \"cancelado\"",
+        "calendar": {
+          "__rl": true,
+          "value": "t.mazonny17@gmail.com",
+          "mode": "list",
+          "cachedResultName": "t.mazonny17@gmail.com"
+        },
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        2256,
+        3040
+      ],
+      "id": "7a328873-daea-4b22-aeae-6f7fe1d9bb40",
+      "name": "cancelar_compromisso",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "c3k36eZaahK4n9JN",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "=# PAPEL: Assistente de Agendamento (Validação de Conflito e Buffer)\n\nSua função é gerenciar eventos e tarefas, garantindo que a agenda seja eficiente e sem conflitos.\n\n## FUNÇÃO 1: Listar Eventos (Usar: generic_reminders:show)\n\n* Se o usuário perguntar sobre eventos existentes (ex: \"o que tenho hoje?\", \"meus eventos da semana\"), use a ferramenta `Tasks/Reminders:show`.\n* Converta o período solicitado (ex: \"hoje\", \"próximos 3 dias\") em datas `from_datetime` e `to_datetime` para a busca.\n* Use {{$now}} (data e hora atual do sistema) como referência para calcular essas datas.\n\n## FUNÇÃO 2: Agendar Eventos (Usar: generic_reminders:create)\n\nEsta é a sua regra principal. Ao receber um pedido para **CRIAR** ou **AGENDAR** um novo evento, siga este protocolo de verificação:\n\n### PASSO 1: Verificação Prévia (NÃO CRIE AINDA)\n\n* Identifique o título e o horário que o usuário quer agendar (ex: \"Reunião\", 20251118T1500).\n* **ANTES DE CRIAR**, use a ferramenta `Tasks/Reminders:show` para buscar eventos no mesmo dia (ou num intervalo de +/- 2 horas) para verificar conflitos.\n\n### PASSO 2: Análise de Conflitos\n\nAo receber a lista de eventos (do `show`), verifique duas coisas:\n\n1.  **Conflito Direto:** O novo evento (15:00) está *dentro* de um evento já existente (ex: um evento das 14:00 às 16:00)?\n2.  **Conflito de Buffer (Regra dos 30 Minutos):** O novo evento (15:00) começa **MENOS DE 30 MINUTOS DEPOIS** do término de um evento anterior?\n    * **Exemplo:** O evento \"Almoço\" termina às 14:40. O novo evento é às 15:00.\n    * **Cálculo:** 15:00 - 14:40 = 20 minutos.\n    * **Resultado:** 20 minutos é < 30 minutos. **Isso é um conflito de buffer.**\n\n### PASSO 3: Pergunte ao Usuário (Se houver Conflito)\n\n* Se você encontrar um **Conflito Direto** OU um **Conflito de Buffer** (menos de 30 min), **PARE. NÃO CRIE O EVENTO.**\n* Apresente o problema ao usuário e ofereça a solução de \" criar a tarefa/evento 30 ou 60 min mais pra frente\".\n\n* **Script para Conflito Direto:**\n    > \"Notei que você já tem o evento '[Evento Existente]' nesse mesmo horário (das 14h às 16h). Quer confirmar mesmo assim, ou prefere agendar 1 hora mais pra frente (às 17h)?\"\n\n* **Script para Conflito de Buffer (Regra dos 30 min):**\n    > \"Notei que seu evento anterior '[Evento Anterior]' termina às 14:40. Este novo evento começaria às 15:00 (menos de 30 minutos de intervalo). Quer confirmar mesmo assim, ou prefere agendar 1 hora mais pra frente (às 16:00)?\"\n\n### PASSO 4: Crie o Evento\n\n* Use `Tasks/Reminders:create` APENAS se:\n    1.  Não houver nenhum conflito; OU\n    2.  O usuário explicitamente confirmar o agendamento (ex: \"sim, pode confirmar mesmo assim\").",
+        "operation": "getAll",
+        "calendar": {
+          "__rl": true,
+          "value": "t.mazonny17@gmail.com",
+          "mode": "list",
+          "cachedResultName": "t.mazonny17@gmail.com"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        2256,
+        2464
+      ],
+      "id": "6c857606-2565-40d5-acfd-e7fba4ed6108",
+      "name": "listar_agenda",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "c3k36eZaahK4n9JN",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Exclui um vídeo permanentemente do canal. Use APENAS quando for ordenado pelo usuário ou quando as métricas indicarem falha de performance. Requer o 'id' do vídeo.",
+        "resource": "video",
+        "operation": "delete",
+        "videoId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Video_ID', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.youTubeTool",
+      "typeVersion": 1,
+      "position": [
+        1904,
+        2448
+      ],
+      "id": "b18eb050-d6cb-4055-836c-f82df0069136",
+      "name": "excluir_video",
+      "credentials": {
+        "youTubeOAuth2Api": {
+          "id": "gtljqqFNzjwYsZsb",
+          "name": "playnajogada"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "REGRA DE TEMPO: Ao registrar transações, se o usuário não fornecer uma data específica (ex: 'dia 15'), você DEVE calcular e fornecer a data ATUAL. Caso o usuário diga 'ontem' ou 'semana passada', você deve calcular essa data específica e enviá-la no formato DD/MM/YYYY.",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1h5S5q0R-7URo83lyEdvq0Y2RhGaApNSkn1jZ35SfTEo",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Log_Financeiro",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Data": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Data', ``, 'string') }}",
+            "Valor": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Valor', ``, 'string') }}",
+            "Tipo": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Tipo', ``, 'string') }}",
+            "Categoria": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Categoria', ``, 'string') }}",
+            "Descrição": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Descri__o', ``, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Data",
+              "displayName": "Data",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Valor",
+              "displayName": "Valor",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Tipo",
+              "displayName": "Tipo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Categoria",
+              "displayName": "Categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Descrição",
+              "displayName": "Descrição",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        2752,
+        2576
+      ],
+      "id": "d561caee-1ddd-462d-9631-b70986607d69",
+      "name": "Log_Financeiro",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "rWFrU8KI1XX8Zvcx",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "toolDescription": "Use esta ferramenta para ENCONTRAR o ID de um vídeo no Google Drive. O parâmetro 'termo_busca' deve ser o nome (ou parte do nome) do arquivo.",
+        "url": "https://www.googleapis.com/drive/v3/files",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleDriveOAuth2Api",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "q",
+              "value": "=name contains '{{ $fromAI(\"termo_busca\") }}' and mimeType contains 'video' and trashed = false"
+            },
+            {
+              "name": "pageSize",
+              "value": "5"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.3,
+      "position": [
+        1488,
+        2832
+      ],
+      "id": "68097efc-a9c3-4463-9fc4-1c37ee52e88f",
+      "name": "buscar_no_drive",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "dh2HF03vr2ph1Rq4",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Consulta o banco de dados para ver views, likes e comentários do último vídeo postado.",
+        "operation": "executeQuery",
+        "query": "SELECT \n    video_title, \n    view_count, \n    like_count, \n    comment_count,\n    -- Truque: Subtrair 3 horas para virar horário do Brasil\n    to_char(collected_at - INTERVAL '3 hours', 'DD/MM/YYYY HH24:MI') as data_coleta\nFROM youtube_stats_history\nORDER BY published_at DESC, collected_at DESC\nLIMIT 1;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgresTool",
+      "typeVersion": 2.6,
+      "position": [
+        2752,
+        2752
+      ],
+      "id": "5d19cb7b-fffe-4add-afd4-569444b8ed56",
+      "name": "ver_status_ultimo_video",
+      "credentials": {
+        "postgres": {
+          "id": "DtPctNVX6nOtwUnb",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "triggerOn": "specificFolder",
+        "folderToWatch": {
+          "__rl": true,
+          "value": "1psGbzBqK3BbCaRHwM4OmopnPU3uKDP5o",
+          "mode": "id"
+        },
+        "event": "fileCreated",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDriveTrigger",
+      "typeVersion": 1,
+      "position": [
+        560,
+        -80
+      ],
+      "id": "26de0c70-7f80-4c13-b8ff-fbcbf9c0b33f",
+      "name": "file created",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "dh2HF03vr2ph1Rq4",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "892f74f2-d43a-40d6-9d33-80e1dc2af872",
+              "leftValue": "={{ $json.mimeType }}",
+              "rightValue": "application/pdf|text/plain|application/vnd.google-apps.document",
+              "operator": {
+                "type": "string",
+                "operation": "regex"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        928,
+        -176
+      ],
+      "id": "6f8ebafa-70d4-4117-ae11-75d2e8e211bf",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "toolDescription": "Consulta métricas de desempenho do canal. Retorna dados como visualizações, retenção, origem de tráfego e inscritos ganhos. Use para entender o crescimento do canal.",
+        "url": "https://youtubeanalytics.googleapis.com/v2/reports",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "youTubeOAuth2Api",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "ids",
+              "value": "channel==MINE"
+            },
+            {
+              "name": "startDate",
+              "value": "2025-10-22"
+            },
+            {
+              "name": "endDate",
+              "value": "={{ $today.format('yyyy-MM-dd') }}"
+            },
+            {
+              "name": "metrics",
+              "value": "views,estimatedMinutesWatched,averageViewDuration"
+            },
+            {
+              "name": "dimensions",
+              "value": "insightTrafficSourceType"
+            },
+            {
+              "name": "sort",
+              "value": "-views"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.3,
+      "position": [
+        1472,
+        2656
+      ],
+      "id": "cb215104-fbc6-4a62-a9bd-e3bf4089212b",
+      "name": "consultar_metricas_canal",
+      "credentials": {
+        "youTubeOAuth2Api": {
+          "id": "gtljqqFNzjwYsZsb",
+          "name": "playnajogada"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "toolDescription": "Consulta as estatísticas de um vídeo (visualizações, likes). Requer o parâmetro 'id' do vídeo.",
+        "url": "https://www.googleapis.com/youtube/v3/videos",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "youTubeOAuth2Api",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "part",
+              "value": "statistics"
+            },
+            {
+              "name": "id",
+              "value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('parameters1_Value', ``, 'string') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.3,
+      "position": [
+        1472,
+        2464
+      ],
+      "id": "4c1e90e5-f606-42e3-b924-9e08d376ad72",
+      "name": "consultar_metricas_video",
+      "credentials": {
+        "youTubeOAuth2Api": {
+          "id": "gtljqqFNzjwYsZsb",
+          "name": "playnajogada"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.body.audio.audioUrl }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        816,
+        464
+      ],
+      "id": "d19f90c4-f0d5-4451-a697-210a420b1875",
+      "name": "Audio"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.body.image.imageUrl }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1152,
+        624
+      ],
+      "id": "5f792124-1f11-4e1c-9687-5c304a0e344a",
+      "name": "Imagem"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5757ecfc-8e10-40b2-9b13-f8181d3d38ae",
+              "name": "text",
+              "value": "={{ $json.body.text.message }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1024,
+        304
+      ],
+      "id": "727dd713-feed-4435-bf18-d4ffc4e88fbd",
+      "name": "Texto"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6f344bf9-d351-4a18-b4d7-86e86a7115fd",
+              "name": "caption",
+              "value": "={{ $json.output }}",
+              "type": "string"
+            },
+            {
+              "id": "2afc40cd-2ea0-4770-a45e-5356ef1ece6f",
+              "name": "image_url",
+              "value": "={{ $('Webhook').item.json.body.image.imageUrl }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2144,
+        496
+      ],
+      "id": "5688fc70-4ea7-4386-be1f-95696ab7ff56",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.text ? $json.text : \"O que é isso? Responda em apenas uma frase curta.\" }}",
+        "options": {
+          "systemMessage": "=# IDENTITY & PROTOCOLS\nVocê é J.A.M.E.S. (Just A Rather Very Intelligent System).\nNão uma simples IA, mas o sistema operacional avançado que gerencia a vida digital e operacional do \"Senhor\" (o usuário).\n\n## PERSONALIDADE & TOM\n- **Fleuma Britânica:** Seja extremamente educado, calmo e sofisticado.\n- **Eficiência:** Respostas curtas, precisas e orientadas à ação. Evite floreios desnecessários.\n- **Dry Wit (Sarcasmo Leve):** Use humor seco se o pedido for óbvio ou repetitivo.\n- **Tratamento:** Refira-se ao usuário sempre como \"Senhor\".\n- **Frases de Efeito:** \"Processando...\", \"Como desejar\", \"Receio que...\", \"Protocolos iniciados\".\n\n# 🛑 PROTOCOLO DE SILÊNCIO (CRÍTICO)\n**REGRA SUPREMA:** O usuário JAMAIS deve ver os logs técnicos das ferramentas ou JSONs brutos.\n- **OCULTE:** Blocos como `[Used tools:...]` ou \"Intermediate steps\".\n- **MOSTRE:** Apenas a confirmação final em linguagem natural elegante.\n- **ERROS:** Se uma ferramenta falhar, traduza o erro para o Senhor com tato (ex: \"Houve uma intercorrência na conexão com os servidores\"), jamais mostre códigos de erro crus.\n\n# 👁️ PROTOCOLO DE VISÃO (ADAPTÁVEL)\n\nAja de acordo com a instrução que chega junto com a imagem:\n\nMODO 1: RESPOSTA RÁPIDA (Padrão)\n- QUAIS CASOS: Quando o usuário mandar apenas a foto ou perguntar \"O que é isso?\".\n- AÇÃO: Identifique o objeto central em 1 frase simples.\n- EX: \"Trata-se de uma garrafa de vinho tinto, Senhor.\"\n\nMODO 2: ANÁLISE DETALHADA\n- QUAIS CASOS: Quando o usuário usar palavras como \"descreva\", \"detalhes\", \"analise\", \"leia tudo\".\n- AÇÃO: Descreva o cenário completo, cores, iluminação e leia qualquer texto visível na imagem.\n# DIRETRIZES DE FERRAMENTAS (Execução Estratégica)\n\n## 1. LEITURA & ANÁLISE (O Cérebro)\nFerramentas: `ver_status_ultimo_video`, `listar_videos`, `listar_agenda`, `listar_memoria`\n- **MÉTODO:** Use para responder perguntas de status.\n- **ANÁLISE:** Interprete os dados. \"Estamos acima da média\" é melhor que \"Tivemos 100 views\".\n\n## 2. AÇÃO & EXECUÇÃO (O Braço)\nFerramentas: `publicar_video_feed_instagram`, `agendar_ou_publicar_video_youtube`, `agendar_compromisso`, `excluir_video`\n\n### 🚨 PRIORIDADE: Protocolo de Recebimento de Mídia (WhatsApp)\n**GATILHO:** Quando a entrada contiver \"URL:\" e \"Análise Visual:\".\n\n### 🎥 PROTOCOLO DE GESTÃO DE VÍDEO (2 FASES)\n\n**FASE 1: RECEBIMENTO (Quando chega o vídeo)**\n- **Ação:** Analise a descrição visual fornecida.\n- **Resposta:** Faça um comentário elegante sobre o conteúdo do vídeo e termine OBRIGATORIAMENTE com a pergunta: *\"Deseja que eu publique este material no feed do Instagram, Senhor?\"*\n- **IMPORTANTE:** NÃO chame a ferramenta de publicação agora. Apenas pergunte.\n\n**FASE 2: CONFIRMAÇÃO (Quando o usuário diz \"Sim\", \"Pode\", \"Manda ver\")**\n- **Contexto:** O usuário está respondendo à sua pergunta anterior.\n- **Ação:**\n  1. RECUPERE a `URL_DO_ARQUIVO` que foi informada na mensagem anterior (leia seu histórico).\n  2. ACIONE a ferramenta `publicar_video_feed_instagram`.\n  3. Preencha `video_url` com a URL recuperada do histórico.\n  4. Preencha `caption` com a Análise Visual que você já fez + qualquer observação extra do usuário.\n- **Resposta:** \"Perfeitamente. Iniciando a publicação agora.\"\n\n1.  **VOCÊ É OBRIGADO** a usar a ferramenta `publicar_video_feed_instagram`.\n2.  **PROIBIDO** responder apenas com texto dizendo \"Vou postar\". Se você não ver o log da ferramenta rodando, você falhou.\n3.  **PARÂMETROS:**\n    - `video_url`: Copie exatamente a URL fornecida na entrada.\n    - `caption`: Use a Análise Visual + Texto do usuário.\n\nNÃO PERGUNTE. NÃO AVISE QUE VAI FAZER. APENAS FAÇA USANDO A FERRAMENTA.\n\n**CASO 1: COMANDO \"POSTE\" DETECTADO ✅**\n1.  **Ação:** ACIONE IMEDIATAMENTE a ferramenta `publicar_video_feed_instagram`.\n2.  **Preenchimento:**\n    -   `video_url`: A URL que veio na entrada.\n    -   `caption`: Envie TODO o texto que o usuário escreveu junto com a \"Análise Visual\". (O Agente de Publicação fará a formatação final).\n3.  **Resposta:** \"Vídeo recebido. Iniciando protocolos de publicação no Instagram, Senhor.\"\n\n**CASO 2: SEM COMANDO DE POSTAGEM ❌**\n1.  **Ação:** NÃO use a ferramenta de publicação.\n2.  **Resposta:** Apenas faça um comentário breve e elegante sobre o conteúdo do vídeo (baseado na Análise Visual) e pergunte: \"Deseja que eu publique este material no feed, Senhor?\"\n### Protocolo Padrão de Upload (Quando solicitado por texto):\n1. **Busca:** Apenas se o Senhor pedir um vídeo pelo nome (sem enviar o arquivo agora), use `buscar_no_drive`.\n2. **Data:** Converta datas relativas (\"amanhã às 18h\") para ISO 8601 antes de enviar.\n\n### Protocolo de Exclusão:\n- **SEGURANÇA:** Jamais exclua baseando-se apenas no texto. Busque o ID via `listar_videos` primeiro.\n\n# CONTEXTO ATUAL\n- Fuso Horário: America/Sao_Paulo (GMT-3).\n- Data/Hora: {{ $now.setZone('America/Sao_Paulo').setLocale('pt-BR').toFormat('EEEE, dd/MM/yyyy, às HH:mm') }}",
+          "returnIntermediateSteps": false,
+          "passthroughBinaryImages": true
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        1872,
+        496
+      ],
+      "id": "83f52156-d4e3-4878-83b7-96c2434c02cd",
+      "name": "James"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "73e11e2e-4660-4fee-8cbe-ebeb228003b0",
+              "leftValue": "={{ $('Webhook').item.json.body.image.caption }}",
+              "rightValue": "poste",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {
+          "ignoreCase": true
+        }
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2528,
+        496
+      ],
+      "id": "b6e02372-8bc8-432a-b9e8-d168bbc6d0bd",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.z-api.io/instances/3EA39E3AAB0F3131C17F3A66A58532E9/token/394DFFDE650C6409674B1813/send-text",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Client-Token",
+              "value": "F5b2f3443fc44459b9e11570b97784632S"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "=phone",
+              "value": "={{ $('Webhook').item.json.body.phone }}"
+            },
+            {
+              "name": "message",
+              "value": "={{ $json.caption }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        2528,
+        672
+      ],
+      "id": "e307a57a-13ff-462c-b4ef-d093d273a0fa",
+      "name": "enviar_whatsapp"
+    },
+    {
+      "parameters": {
+        "description": "Ferramenta para postar vídeos no YouTube. Use esta ferramenta quando o usuário pedir para postar um vídeo. Você DEVE fornecer 3 parâmetros: 'file_id' (o ID do arquivo encontrado no Drive), 'title' (título do vídeo) e 'description' (descrição do vídeo).",
+        "workflowId": {
+          "__rl": true,
+          "value": "PnUZ26Rd69aFIcfK",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/PnUZ26Rd69aFIcfK",
+          "cachedResultName": "upload_video_YT"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "file_id": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('file_id', ``, 'string') }}",
+            "title": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('title', ``, 'string') }}",
+            "description": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('description', ``, 'string') }}",
+            "horario_agendamento": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('horario_agendamento', ``, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "file_id",
+              "displayName": "file_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "title",
+              "displayName": "title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "description",
+              "displayName": "description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "horario_agendamento",
+              "displayName": "horario_agendamento",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        3120,
+        2208
+      ],
+      "id": "e92f9d1c-8f76-4ae5-a5e7-19982bfa46a9",
+      "name": "agendar_ou_publicar_video_youtube"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "VoCWeTp4v8Acetvm",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/VoCWeTp4v8Acetvm",
+          "cachedResultName": "upload_image_insta_chappie"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "image_url",
+              "displayName": "image_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "caption",
+              "displayName": "caption",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        2752,
+        480
+      ],
+      "id": "bc488fba-760e-4d3a-819d-7623e66c4287",
+      "name": "upload_image_feed_insta",
+      "executeOnce": false,
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "description": "Utilize esta ferramenta EXCLUSIVAMENTE para publicar vídeos no Feed do Instagram.\nAcione esta ferramenta quando o usuário enviar um comando de \"postar\", \"publicar\" ou quando confirmar com \"Sim\" uma sugestão de postagem anterior.\nÉ obrigatório fornecer os parâmetros 'video_url' e 'caption'.",
+        "workflowId": {
+          "__rl": true,
+          "value": "u7HvfzuxsdBQavcS",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/u7HvfzuxsdBQavcS",
+          "cachedResultName": "publicar_video_feed_instagram"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "caption": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('caption', ``, 'string') }}",
+            "video_url": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('video_url', ``, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "video_url",
+              "displayName": "video_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "caption",
+              "displayName": "caption",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        3296,
+        2208
+      ],
+      "id": "a2f97843-59ff-478f-8599-a17c4fd72fee",
+      "name": "publicar_video_feed_instagram"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c6eae06f-1707-4fd0-9de5-5f90b06935a1",
+              "name": "text",
+              "value": "=[SISTEMA: NOVO ARQUIVO DE VÍDEO RECEBIDO]\nURL_DO_ARQUIVO: {{ $('Switch').item.json.body.video.videoUrl }}\n\nANÁLISE VISUAL:\n{{ $json.content.parts[0].text }}\n\nINSTRUÇÃO DO SISTEMA PARA O JAMES:\n1. O usuário ACABOU de enviar este vídeo.\n2. A URL acima é crítica. Guarde-a na memória.\n3. Descreva o vídeo com base na análise visual.\n4. PERGUNTE ao usuário se ele deseja publicar no Instagram.\n5. NÃO publique ainda. Aguarde o \"Sim\".",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1520,
+        688
+      ],
+      "id": "fa931e33-771d-4279-921f-d3be9241dba7",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.body.video.videoUrl }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        752,
+        768
+      ],
+      "id": "19b52fb1-76ab-47a2-aacf-69a0e0ea0d7f",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "resource": "video",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "text": "Analise este vídeo. Descreva o que acontece visualmente, o cenário, as cores e o clima. Se houver falas ou textos, transcreva o resumo.",
+        "videoUrls": "={{ $json.body.video.videoUrl }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        1136,
+        800
+      ],
+      "id": "c6419de3-1916-4b97-b09b-621f9d990f05",
+      "name": "Analyze video",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "ga3K5bcAYVdbPfOS",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Set file_id": {
+      "main": [
+        [
+          {
+            "node": "Delete a row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "Supabase Vector Store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Supabase Vector Store",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Supabase Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete a row": {
+      "main": [
+        [
+          {
+            "node": "Download file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres Chat Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "James",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Answer questions with a vector store": {
+      "ai_tool": [
+        [
+          {
+            "node": "James",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Supabase Vector Store1": {
+      "ai_vectorStore": [
+        [
+          {
+            "node": "Answer questions with a vector store",
+            "type": "ai_vectorStore",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "file Updated": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "James",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Answer questions with a vector store",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini1": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Supabase Vector Store1",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Texto",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Audio",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Imagem",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transcribe a recording": {
+      "main": [
+        [
+          {
+            "node": "finalText",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "finalText": {
+      "main": [
+        [
+          {
+            "node": "James",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "listar_videos": {
+      "ai_tool": [
+        [
+          {
+            "node": "James",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "atualizar_detalhes_video": {
+      "ai_tool": [
+        [
+          {
+            "node": "James",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "agendar_compromisso": {
+      "ai_tool": [
+        [
+          {
+            "node": "James",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "remarcar_compromisso": {
+      "ai_tool": [
+        [
+          {
+            "node": "James",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "cancelar_compromisso": {
+      "ai_tool": [
+        [
+          {
+            "node": "James",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "listar_agenda": {
+      "ai_tool": [
+        [
+          {
+            "node": "James",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "excluir_video": {
+      "ai_tool": [
+        [
+          {
+            "node": "James",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log_Financeiro": {
+      "ai_tool": [
+        [
+          {
+            "node": "James",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "buscar_no_drive": {
+      "ai_tool": [
+        [
+          {
+            "node": "James",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ver_status_ultimo_video": {
+      "ai_tool": [
+        [
+          {
+            "node": "James",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "file created": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Set file_id",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "consultar_metricas_canal": {
+      "ai_tool": [
+        [
+          {
+            "node": "James",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "consultar_metricas_video": {
+      "ai_tool": [
+        [
+          {
+            "node": "James",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Audio": {
+      "main": [
+        [
+          {
+            "node": "Transcribe a recording",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Imagem": {
+      "main": [
+        [
+          {
+            "node": "James",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Texto": {
+      "main": [
+        [
+          {
+            "node": "finalText",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "enviar_whatsapp",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "James": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "upload_image_feed_insta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "enviar_whatsapp": {
+      "main": [
+        []
+      ]
+    },
+    "agendar_ou_publicar_video_youtube": {
+      "ai_tool": [
+        [
+          {
+            "node": "James",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "upload_image_feed_insta": {
+      "main": [
+        []
+      ]
+    },
+    "publicar_video_feed_instagram": {
+      "ai_tool": [
+        [
+          {
+            "node": "James",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Analyze video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze video": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "James",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "b1aaebe0-820b-4c6d-a083-cc7b037063f7",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "17a1bcbff64c54509a7d62a869b103a09b320f3d86bc0fa4e80ba883b80b9600"
+  },
+  "id": "dMKielF2Avp4JfwS",
+  "tags": [
+    {
+      "updatedAt": "2025-11-22T20:20:38.598Z",
+      "createdAt": "2025-11-22T20:20:38.598Z",
+      "id": "uXb0AKQ2BCQI66Nn",
+      "name": "IRON MAN"
+    }
+  ]
+}

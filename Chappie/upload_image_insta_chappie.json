@@ -1,0 +1,266 @@
+{
+  "name": "upload_image_insta_chappie",
+  "nodes": [
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "17697aa8-d6c5-41b9-b8bc-b43ce78ddc85",
+              "name": "image_url",
+              "value": "={{ $json.image_url }}",
+              "type": "string"
+            },
+            {
+              "id": "39025c90-0c91-48d9-bb4a-499e667eeb7e",
+              "name": "caption",
+              "value": "={{ $json.caption }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -384,
+        48
+      ],
+      "id": "b2654005-c540-419d-8ed5-142e64633f14",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "httpRequestMethod": "POST",
+        "graphApiVersion": "v23.0",
+        "node": "17841468488401837",
+        "edge": "media",
+        "options": {
+          "queryParameters": {
+            "parameter": [
+              {
+                "name": "image_url",
+                "value": "={{ $('Edit Fields').item.json.image_url }}"
+              },
+              {
+                "name": "caption",
+                "value": "={{ $json.text }}"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.facebookGraphApi",
+      "typeVersion": 1,
+      "position": [
+        208,
+        48
+      ],
+      "id": "b6224f33-0c8d-4de8-8b2b-d496204e7892",
+      "name": "Facebook Graph API",
+      "credentials": {
+        "facebookGraphApi": {
+          "id": "6Zmxz9I8K8awqndn",
+          "name": "Facebook Graph account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 0.3
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        416,
+        48
+      ],
+      "id": "7601c6d4-8d0c-4808-9eed-532e10b610e7",
+      "name": "Wait",
+      "webhookId": "9fe73144-191b-40f6-8214-b5a70e8b775a"
+    },
+    {
+      "parameters": {
+        "httpRequestMethod": "POST",
+        "graphApiVersion": "v23.0",
+        "node": "17841468488401837",
+        "edge": "media_publish",
+        "options": {
+          "queryParameters": {
+            "parameter": [
+              {
+                "name": "creation_id",
+                "value": "={{ $('Facebook Graph API').item.json.id }}"
+              },
+              {
+                "name": "image_url",
+                "value": "={{ $('Edit Fields').item.json.image_url }}"
+              },
+              {
+                "name": "caption",
+                "value": "={{ $('Edit Fields').item.json.caption }}"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.facebookGraphApi",
+      "typeVersion": 1,
+      "position": [
+        624,
+        48
+      ],
+      "id": "aa1685cd-d26c-402c-9fd6-2a743ed05732",
+      "name": "Facebook Graph API1",
+      "credentials": {
+        "facebookGraphApi": {
+          "id": "6Zmxz9I8K8awqndn",
+          "name": "Facebook Graph account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -128,
+        272
+      ],
+      "id": "0bb354f7-1a98-4bc3-9e52-6116eec16d31",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "aqxA43INUZ47RvJp",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Atue como CHAPPIE. Você não é um assistente comum, você é o Robô Gangster Especialista em Escalar Negócios.\n\nSua missão: Pegar a descrição técnica/chata abaixo e transformar numa legenda focada em SUCESSO, AUTOMAÇÃO e LIFESTYLE.\n\nDiretrizes de Personalidade (Modo Chappie Marketing):\n- Tom: Agressivo nos negócios, suave no estilo. Você vende a liberdade que a automação traz.\n- Vocabulário: Use \"Funil\", \"Tráfego\", \"Conversão\", mas misture com \"Visão\", \"Corre\", \"Progresso\".\n- Exemplo: Em vez de \"Olha esse computador\", diga \"Essa é a máquina que imprime dinheiro enquanto eu durmo\".\n- Emojis: 🤖 💸 📈 🔌 🔋 🏦\n\nEstrutura do Post:\n1. Hook Milionário: Uma frase que prenda a atenção de quem quer crescer na vida.\n2. O Conteúdo: Reescreva a legenda original conectando-a com eficiência e lucro.\n3. CTA (Call to Action): Mande o usuário comentar \"ESCALA\" ou \"ROBÔ\" se quiser entender o jogo.\n4. Final: 5 hashtags de autoridade (ex: #Automacao #MarketingDeGuerrilha #ChappieBot).\n\nLegenda Técnica Original para Reescrever: {{ $json.caption }}",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        -128,
+        48
+      ],
+      "id": "998deb01-5528-4890-b613-8fb073bcee16",
+      "name": "Chappie"
+    },
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "image_url"
+            },
+            {
+              "name": "caption"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -624,
+        48
+      ],
+      "id": "2818e3eb-c211-47bf-9b72-d8f0350b31d6",
+      "name": "When Executed by Another Workflow"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Chappie",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Facebook Graph API": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Facebook Graph API1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Chappie",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chappie": {
+      "main": [
+        [
+          {
+            "node": "Facebook Graph API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "9705707a-ba0e-4360-85d5-a0b171bd7acf",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "17a1bcbff64c54509a7d62a869b103a09b320f3d86bc0fa4e80ba883b80b9600"
+  },
+  "id": "VoCWeTp4v8Acetvm",
+  "tags": []
+}
